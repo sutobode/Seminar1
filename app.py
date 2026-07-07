@@ -10,6 +10,20 @@ from principles.principles_data import LEVEL_PRINCIPLES, ALL_AREAS
 
 st.set_page_config(page_title="HCXAI Spectrum — Loan Approval", layout="wide")
 
+if 'active_tab' not in st.session_state:
+    st.session_state.active_tab = 0
+
+st.markdown("""
+<script>
+const tabs = document.querySelectorAll('[data-baseweb="tab"]');
+tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => {
+        window.parent.postMessage({type: 'streamlit:tab_change', index: i}, '*');
+    });
+});
+</script>
+""", unsafe_allow_html=True)
+
 st.title("🧠 HCXAI Spectrum — Phê duyệt khoản vay")
 st.markdown("Dựa trên paper: *Design Principles for Human-Centred Explainable AI: A Scoping Review* (Hughes et al., 2026)")
 
