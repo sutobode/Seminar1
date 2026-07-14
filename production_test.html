@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking AI System - Production Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+        }
+
+        .result {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+
+        .status-success { background: #059669; }
+        .status-error { background: #dc2626; }
+        .status-warning { background: #d97706; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .loading {
+            display: none;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏦 Banking AI System - Production Test</h1>
+        <p>Hệ thống Phân tích Tín dụng AI cho Ngân hàng</p>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>🔧 System Health Check</h2>
+            <p>Kiểm tra tình trạng hệ thống và các mô hình AI</p>
+            
+            <div>
+                <button class="btn" onclick="checkHealth()">Health Check</button>
+                <button class="btn" onclick="checkModels()">Model Info</button>
+                <button class="btn" onclick="checkBenchmark()">Benchmark</button>
+                <button class="btn" onclick="testPrediction()">Test Prediction</button>
+                <button class="btn" onclick="testComparison()">Model Comparison</button>
+            </div>
+            
+            <div class="loading" id="loading">🔄 Đang xử lý...</div>
+            <div class="result" id="result"></div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📊 System Status</h3>
+                <div id="systemStatus">
+                    <span class="status status-warning">Đang kiểm tra...</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🤖 AI Models</h3>
+                <div id="modelStatus">
+                    <span class="status status-warning">Đang kiểm tra...</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔍 Last Test Result</h3>
+                <div id="lastTest">
+                    <span class="status status-warning">Chưa có test</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>💼 Banking Features Ready</h3>
+            <ul style="list-style: none; padding: 1rem;">
+                <li>✅ Professional Banking UI Design</li>
+                <li>✅ 4 Independent AI Models (Random Forest, XGBoost, Neural Network, Logistic Regression)</li>
+                <li>✅ Multi-Model Comparison & Benchmarking</li>
+                <li>✅ XAI (Explainable AI) Analysis</li>
+                <li>✅ HCXAI (Human-Centered XAI) with Literacy Levels</li>
+                <li>✅ Production-Ready API Endpoints</li>
+                <li>✅ Responsive Design for Bank Employees</li>
+                <li>✅ Risk Assessment & Decision Support</li>
+                <li>✅ Professional Action Buttons (Approve/Reject/Request Info)</li>
+                <li>✅ Comprehensive Performance Metrics</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8502';
+        
+        function showLoading() {
+            document.getElementById('loading').classList.add('show');
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+        }
+        
+        function showResult(data) {
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        }
+        
+        function updateStatus(elementId, status, text) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<span class="status status-${status}">${text}</span>`;
+        }
+
+        async function makeRequest(endpoint, options = {}) {
+            showLoading();
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                
+                const data = await response.json();
+                showResult(data);
+                
+                if (response.ok) {
+                    updateStatus('lastTest', 'success', `${endpoint} - OK`);
+                    return data;
+                } else {
+                    updateStatus('lastTest', 'error', `${endpoint} - Error`);
+                    throw new Error(data.detail || 'Unknown error');
+                }
+            } catch (error) {
+                showResult({error: error.message});
+                updateStatus('lastTest', 'error', error.message);
+                throw error;
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function checkHealth() {
+            try {
+                const data = await makeRequest('/api/models/health');
+                updateStatus('systemStatus', 'success', 'Healthy');
+                updateStatus('modelStatus', data.models_trained ? 'success' : 'warning', 
+                    `${data.total_models} models ${data.models_trained ? 'ready' : 'not ready'}`);
+            } catch (error) {
+                updateStatus('systemStatus', 'error', 'Error');
+            }
+        }
+
+        async function checkModels() {
+            try {
+                await makeRequest('/api/models/info');
+            } catch (error) {
+                console.error('Model check failed:', error);
+            }
+        }
+
+        async function checkBenchmark() {
+            try {
+                const data = await makeRequest('/api/models/benchmark');
+                updateStatus('modelStatus', 'success', `${data.summary?.total_models || 0} models benchmarked`);
+            } catch (error) {
+                console.error('Benchmark check failed:', error);
+            }
+        }
+
+        async function testPrediction() {
+            const testFeatures = {
+                duration: 24,
+                credit_amount: 5000,
+                age: 35,
+                installment_commitment: 2,
+                residence_since: 3,
+                existing_credits: 1,
+                num_dependents: 1
+            };
+
+            try {
+                await makeRequest('/api/models/predict/random_forest', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        features: testFeatures,
+                        literacy_level: 'intermediate'
+                    })
+                });
+            } catch (error) {
+                console.error('Prediction test failed:', error);
+            }
+        }
+
+        async function testComparison() {
+            const testFeatures = {
+                duration: 24,
+                credit_amount: 5000,
+                age: 35,
+                installment_commitment: 2,
+                residence_since: 3,
+                existing_credits: 1,
+                num_dependents: 1
+            };
+
+            try {
+                const data = await makeRequest('/api/models/compare', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        features: testFeatures,
+                        literacy_level: 'expert'
+                    })
+                });
+                
+                if (data.predictions) {
+                    updateStatus('modelStatus', 'success', `${data.predictions.length} models compared`);
+                }
+            } catch (error) {
+                console.error('Comparison test failed:', error);
+            }
+        }
+
+        // Auto-run health check on load
+        window.addEventListener('load', () => {
+            setTimeout(checkHealth, 1000);
+        });
+    </script>
+</body>
+</html>

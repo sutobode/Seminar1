@@ -1,0 +1,67 @@
+{
+  "metrics_comparison": {
+    "random_forest": {
+      "accuracy": 0.71,
+      "precision": 0.853448275862069,
+      "recall": 0.7071428571428572,
+      "f1_score": 0.7734375,
+      "auc_roc": 0.8042857142857142,
+      "brier_score": 0.17941543928734788,
+      "cv_auc_mean": 0.7771205357142857,
+      "cv_auc_std": 0.06200068939743173
+    },
+    "xgboost": {
+      "accuracy": 0.735,
+      "precision": 0.8,
+      "recall": 0.8285714285714286,
+      "f1_score": 0.8140350877192982,
+      "auc_roc": 0.7507142857142858,
+      "brier_score": 0.1875433772802353,
+      "cv_auc_mean": 0.76875,
+      "cv_auc_std": 0.0596401160960649
+    },
+    "neural_network": {
+      "accuracy": 0.715,
+      "precision": 0.7610062893081762,
+      "recall": 0.8642857142857143,
+      "f1_score": 0.8093645484949833,
+      "auc_roc": 0.7098809523809524,
+      "brier_score": 0.1911669034273981,
+      "cv_auc_mean": 0.7056175595238094,
+      "cv_auc_std": 0.036893546983074746
+    },
+    "logistic_regression": {
+      "accuracy": 0.67,
+      "precision": 0.87,
+      "recall": 0.6214285714285714,
+      "f1_score": 0.725,
+      "auc_roc": 0.7363095238095237,
+      "brier_score": 0.21879783540939385,
+      "cv_auc_mean": 0.7272321428571428,
+      "cv_auc_std": 0.06573952305428205
+    }
+  },
+  "feature_columns": [
+    "checking_status",
+    "duration",
+    "credit_history",
+    "purpose",
+    "credit_amount",
+    "savings_status",
+    "employment",
+    "installment_rate",
+    "personal_status",
+    "other_debtors",
+    "residence_since",
+    "property",
+    "age",
+    "other_installment_plans",
+    "housing",
+    "existing_credits",
+    "job",
+    "num_dependents",
+    "telephone",
+    "foreign_worker"
+  ],
+  "encoders": {
+    "checking_status": 
